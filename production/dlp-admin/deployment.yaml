@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dlp-admin
+  namespace: production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dlp-admin
+  template:
+    metadata:
+      labels:
+        app: dlp-admin
+    spec:
+      containers:
+        - name: dlp-admin
+          image: us-central1-docker.pkg.dev/project-0d52e6a6-157d-44b0-86f/dlp-admin/dlp-app:gc
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: dlp-db-secret
+
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms256m -Xmx384m"
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "400m"
+              memory: "768Mi"
